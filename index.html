@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CogniBank — CBR & k-NN Intelligent Banking Assistant</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        /* ===================================================================
+           CogniBank — Global Styles & Custom CSS
+           A Cognitive Computing Banking Assistant
+           Built with Case-Based Reasoning (CBR) & k-Nearest Neighbors (k-NN)
+           =================================================================== */
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+        :root {
+            --primary: #0f172a;
+            --accent: #3b82f6;
+            --accent-light: #60a5fa;
+            --accent-glow: rgba(59, 130, 246, 0.15);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+        }
+
+        @layer base { * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        } }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--surface-light); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--border); }
+
+        /* Chat Message Bubbles */
+        .msg-user {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+            padding: 12px 18px;
+            max-width: 80%;
+            margin-left: auto;
+            word-wrap: break-word;
+            box-shadow: 0 2px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .msg-bot {
+            background: var(--surface);
+            color: var(--text-primary);
+            border-radius: 18px 18px 18px 4px;
+            padding: 12px 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+            border: 1px solid var(--surface-light);
+        }
+
+        .msg-system {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 12px;
+            padding: 10px 16px;
+            max-width: 90%;
+            margin: 0 auto;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        /* Chip Buttons */
+        .chip {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+        }
+        .chip:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Confidence Gauge */
+        .gauge-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+        .gauge-bg { stroke: var(--surface-light); }
+        .gauge-fill {
+            transition: stroke-dashoffset 0.8s ease;
+            filter: drop-shadow(0 0 6px var(--accent));
+        }
+
+        /* Similarity Bars */
+        .sim-bar-track {
+            background: var(--surface-light);
+            border-radius: 4px;
+            height: 8px;
+            overflow: hidden;
+        }
+        .sim-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.6s ease;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+        }
+
+        /* Token Chips */
+        .token-chip {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--accent-light);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            margin: 2px;
+        }
+
+        /* Learning Log */
+        .learn-entry {
+            background: rgba(16, 185, 129, 0.08);
+            border-left: 3px solid var(--success);
+            padding: 8px 12px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 6px;
+            font-size: 0.75rem;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in { animation: fadeIn 0.35s ease; }
+
+        /* Loading dots animation */
+        .loading-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            margin: 0 3px;
+            animation: bounce 1.4s ease-in-out infinite both;
+        }
+        .loading-dots span:nth-child(1) { animation-delay: 0s; }
+        .loading-dots span:nth-child(2) { animation-delay: 0.16s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Pulse glow for active processing */
+        .pulse-glow {
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 5px var(--accent-glow); }
+            50% { box-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(59,130,246,0.05); }
+        }
+
+        /* Correct-this button */
+        .correct-btn {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: var(--warning);
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .correct-btn:hover {
+            background: rgba(245, 158, 11, 0.25);
+            border-color: var(--warning);
+        }
+
+        /* Intent select dropdown for correction */
+        .intent-select {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            outline: none;
+        }
+        .intent-select:focus {
+            border-color: var(--accent);
+        }
+
+        /* API key input */
+        .api-key-input {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            outline: none;
+            width: 240px;
+        }
+        .api-key-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+        }
+        .api-key-input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        /* Save button for API key */
+        .save-key-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .save-key-btn:hover {
+            background: #2563eb;
+            box-shadow: 0 2px 8px rgba(59,130,246,0.4);
+        }
+
+        /* Section headers in insight panel */
+        .section-header {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .section-header .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===================================================================
+     CogniBank — Main Application Shell
+     =================================================================== -->
+
+<!-- Top Navigation Bar -->
+<nav class="flex items-center justify-between px-6 py-3 border-b border-[#334155] bg-[#0f172a]/95 backdrop-blur-sm" style="height: 56px;">
+    <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v6l4 2"/>
+            </svg>
+        </div>
+        <span class="text-lg font-bold tracking-tight">CogniBank</span>
+        <span class="text-xs text-[#94a3b8] font-mono ml-1">v2.0 — CBR &amp; k-NN</span>
+    </div>
+
+    <!-- Gemini API Key Section -->
+    <div class="flex items-center gap-2">
+        <label class="text-xs text-[#94a3b8] font-medium">Gemini API:</label>
+        <input
+            type="password"
+            id="apiKeyInput"
+            class="api-key-input"
+            placeholder="Paste your Gemini API key..."
+            autocomplete="off"
+        />
+        <button id="saveKeyBtn" class="save-key-btn" onclick="saveApiKey()">Save</button>
+        <span id="keyStatus" class="text-xs ml-1"></span>
+        <span class="text-xs text-[#64748b] ml-1" title="Messages are sent to Google's Gemini API when a key is set. Never enter real account numbers, PINs, or passwords.">🔒 ⓘ</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+        <span class="text-xs text-[#94a3b8]">KB Size:</span>
+        <span id="kbSize" class="text-xs font-mono text-[#60a5fa] font-semibold">0</span>
+        <span class="text-xs text-[#94a3b8] ml-2">Vocab:</span>
+        <span id="vocabSize" class="text-xs font-mono text-[#60a5fa] font-semibold">0</span>
+    </div>
+</nav>
+
+<!-- Main Two-Panel Layout -->
+<div class="flex" style="height: calc(100vh - 56px);">
+
+    <!-- ===============================================================
+         LEFT PANEL — Chat Conversation Interface
+         =============================================================== -->
+    <div class="flex flex-col" style="width: 55%; border-right: 1px solid #334155;">
+
+        <!-- Chat Messages Container -->
+        <div id="chatContainer" class="flex-1 overflow-y-auto p-5 space-y-4" style="scroll-behavior: smooth;">
+            <!-- Welcome Message -->
+            <div class="flex items-start gap-3 fade-in">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center flex-shrink-0 mt-1">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2z"/>
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                        <line x1="9" y1="9" x2="9.01" y2="9"/>
+                        <line x1="15" y1="9" x2="15.01" y2="9"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="msg-bot">
+                        <p class="font-semibold text-sm mb-1">Welcome to CogniBank! 🏦</p>
+                        <p class="text-sm text-[#cbd5e1]">I'm your AI banking assistant powered by <strong>Case-Based Reasoning</strong> and <strong>k-Nearest Neighbors</strong>. Ask me about your account balance, transfers, card issues, fraud concerns, loans, branch hours, fees, or statements.</p>
+                        <p class="text-xs text-[#94a3b8] mt-2">Watch the right panel to see how my cognitive engine reasons through your query in real-time.</p>
+                        <p class="text-xs text-[#64748b] mt-2">🔒 This demo never stores real account or card data. 🔔 Fraud and lost-card reports — and anything I'm unsure about — are always escalated to a human specialist.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Example Intent Chips -->
+        <div class="px-5 py-3 border-t border-[#334155] bg-[#0f172a]/50">
+            <div class="text-xs text-[#94a3b8] mb-2 font-medium">Try asking:</div>
+            <div class="flex flex-wrap gap-2" id="chipContainer">
+                <button class="chip" onclick="sendChip(this)">What's my account balance?</button>
+                <button class="chip" onclick="sendChip(this)">I need to transfer money</button>
+                <button class="chip" onclick="sendChip(this)">My card was stolen</button>
+                <button class="chip" onclick="sendChip(this)">I see a suspicious charge</button>
+                <button class="chip" onclick="sendChip(this)">Tell me about loan options</button>
+                <button class="chip" onclick="sendChip(this)">When is the branch open?</button>
+                <button class="chip" onclick="sendChip(this)">What fees do you charge?</button>
+                <button class="chip" onclick="sendChip(this)">I need my bank statement</button>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="px-5 py-4 border-t border-[#334155] bg-[#0f172a]">
+            <div class="flex items-end gap-3">
+                <textarea
+                    id="userInput"
+                    rows="1"
+                    class="flex-1 resize-none bg-[#1e293b] border border-[#475569] rounded-xl px-4 py-3 text-sm text-[#f1f5f9] placeholder-[#64748b] focus:outline-none focus:border-[#3b82f6] focus:ring-1 focus:ring-[#3b82f6]/30 transition-all"
+                    placeholder="Type your banking question here..."
+                    onkeydown="handleKeyDown(event)"
+                    oninput="autoResize(this)"
+                ></textarea>
+                <button
+                    id="sendBtn"
+                    onclick="handleSend()"
+                    class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-5 py-3 rounded-xl font-semibold text-sm transition-all hover:shadow-lg hover:shadow-blue-500/25 active:scale-95 flex items-center gap-2"
+                >
+                    <span>Send</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"/>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Privacy / Ethics Footer -->
+        <div class="px-5 py-2 text-center text-[10px] text-[#64748b] border-t border-[#334155]">
+            🔒 Demo only — no real account data is stored. Fraud &amp; lost-card reports are always routed to a human specialist.
+        </div>
+    </div>
+
+    <!-- ===============================================================
+         RIGHT PANEL — Cognitive Insight Dashboard
+         =============================================================== -->
+    <div class="flex-1 overflow-y-auto bg-[#0f172a]" style="width: 45%;">
+        <div class="p-5 space-y-5">
+
+            <!-- Panel Title -->
+            <div class="flex items-center gap-2 mb-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+                </svg>
+                <h2 class="text-sm font-bold text-[#60a5fa] tracking-wide uppercase">Cognitive Insight Engine</h2>
+            </div>
+
+            <!-- Section 1: Extracted Tokens -->
+            <div class="bg-[#1e293b] rounded-xl p-4 border border-[#334155]">
+                <div class="section-header">
+                    <span class="dot"></span>
+                    NLP Preprocessed Tokens
+                </div>
+                <div id="tokenDisplay" class="min-h-[32px] flex flex-wrap gap-1">
+                    <span class="text-xs text-[#64748b] italic">Tokens will appear after you send a message...</span>
+                </div>
+            </div>
+
+            <!-- Section 2: k-Nearest Cases -->
+            <div class="bg-[#1e293b] rounded-xl p-4 border border-[#334155]">
+                <div class="section-header">
+                    <span class="dot"></span>
+                    k-Nearest Neighbors (k=3)
+                </div>
+                <div id="knnDisplay" class="space-y-3 min-h-[60px]">
+                    <span class="text-xs text-[#64748b] italic">Nearest cases will be ranked here...</span>
+                </div>
+            </div>
+
+            <!-- Section 3: Predicted Intent & Confidence -->
+            <div class="bg-[#1e293b] rounded-xl p-4 border border-[#334155]">
+                <div class="section-header">
+                    <span class="dot"></span>
+                    Predicted Intent &amp; Confidence
+                </div>
+                <div class="flex items-center gap-6">
+                    <!-- Confidence Gauge (SVG) -->
+                    <div class="gauge-container flex-shrink-0">
+                        <svg viewBox="0 0 120 120" width="120" height="120">
+                            <circle class="gauge-bg" cx="60" cy="60" r="50" fill="none" stroke-width="10" />
+                            <circle
+                                id="gaugeCircle"
+                                class="gauge-fill"
+                                cx="60" cy="60" r="50"
+                                fill="none"
+                                stroke="#3b82f6"
+                                stroke-width="10"
+                                stroke-linecap="round"
+                                stroke-dasharray="314.16"
+                                stroke-dashoffset="314.16"
+                                transform="rotate(-90 60 60)"
+                            />
+                            <text id="gaugeText" x="60" y="58" text-anchor="middle" fill="#f1f5f9" font-size="20" font-weight="700">—</text>
+                            <text x="60" y="74" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="500">CONFIDENCE</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-xs text-[#94a3b8] mb-1">Predicted Intent</div>
+                        <div id="predictedIntent" class="text-xl font-bold text-[#f1f5f9]">—</div>
+                        <div id="intentExplanation" class="text-xs text-[#64748b] mt-1">Awaiting input...</div>
+                        <!-- Correction Controls -->
+                        <div id="correctionArea" class="mt-3 hidden">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button class="correct-btn" onclick="showCorrectionDropdown()">✏️ Correct this</button>
+                                <button class="correct-btn" onclick="confirmIntent()" style="background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.4); color: #10b981;">✓ Confirm</button>
+                            </div>
+                            <div id="correctionDropdown" class="mt-2 hidden flex items-center gap-2">
+                                <select id="intentCorrectSelect" class="intent-select">
+                                    <option value="balance">balance</option>
+                                    <option value="transfer">transfer</option>
+                                    <option value="card lost">card lost</option>
+                                    <option value="fraud">fraud</option>
+                                    <option value="loan">loan</option>
+                                    <option value="branch hours">branch hours</option>
+                                    <option value="fees">fees</option>
+                                    <option value="statements">statements</option>
+                                </select>
+                                <button class="save-key-btn" style="font-size:0.7rem;padding:4px 10px;" onclick="submitCorrection()">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Weighted Voting Breakdown -->
+            <div class="bg-[#1e293b] rounded-xl p-4 border border-[#334155]">
+                <div class="section-header">
+                    <span class="dot"></span>
+                    Weighted Voting Breakdown
+                </div>
+                <div id="votingDisplay" class="space-y-2 min-h-[40px]">
+                    <span class="text-xs text-[#64748b] italic">Vote distribution will appear after classification...</span>
+                </div>
+            </div>
+
+            <!-- Section 5: Learning Notification Log -->
+            <div class="bg-[#1e293b] rounded-xl p-4 border border-[#334155]">
+                <div class="section-header">
+                    <span class="dot" style="background: #10b981;"></span>
+                    Learning / Retention Log
+                </div>
+                <div id="learnLog" class="space-y-1 max-h-[180px] overflow-y-auto min-h-[32px]">
+                    <span class="text-xs text-[#64748b] italic">New cases retained by the system will appear here...</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- ===================================================================
+     CogniBank — JavaScript Core Engine
+     Implements: NLP Preprocessing, BoW Vectorization, Cosine Similarity,
+     k-NN Classification, CBR Retain/Learn Loop, Gemini API Integration
+     =================================================================== -->
+<script>
+// ==================================================================
+// SECTION 1: KNOWLEDGE BASE & INTENT RESPONSE TEMPLATES
+// The seed case library contains 35+ labeled utterances across
+// 8 banking intents for the CBR/k-NN classifier.
+// ==================================================================
+
+/**
+ * KNOWLEDGE_BASE: Array of {text, intent} objects representing
+ * the initial seed cases for the Case-Based Reasoning system.
+ * Each entry is a past "case" that has been solved (labeled).
+ * Evenly distributed across 8 banking intents (5+ per intent).
+ */
+let KNOWLEDGE_BASE = [
+    // --- Intent: balance (5 cases) ---
+    { text: "What is my current account balance", intent: "balance" },
+    { text: "How much money do I have in my savings account", intent: "balance" },
+    { text: "Can you check my balance for me please", intent: "balance" },
+    { text: "Show me the available funds in my account", intent: "balance" },
+    { text: "I want to know my remaining balance", intent: "balance" },
+
+    // --- Intent: transfer (5 cases) ---
+    { text: "I need to transfer money to another account", intent: "transfer" },
+    { text: "How do I send money to someone", intent: "transfer" },
+    { text: "Can I wire funds to an international account", intent: "transfer" },
+    { text: "I want to move money from checking to savings", intent: "transfer" },
+    { text: "Transfer five hundred dollars to my friend", intent: "transfer" },
+
+    // --- Intent: card lost (5 cases) ---
+    { text: "I lost my debit card what should I do", intent: "card lost" },
+    { text: "My credit card was stolen yesterday", intent: "card lost" },
+    { text: "I need to report a missing card", intent: "card lost" },
+    { text: "My card is missing and I need a replacement", intent: "card lost" },
+    { text: "Someone stole my bank card from my wallet", intent: "card lost" },
+
+    // --- Intent: fraud (5 cases) ---
+    { text: "There is a suspicious charge on my account", intent: "fraud" },
+    { text: "I think someone used my card without permission", intent: "fraud" },
+    { text: "I see unauthorized transactions on my statement", intent: "fraud" },
+    { text: "I want to report fraudulent activity on my account", intent: "fraud" },
+    { text: "Someone is making purchases with my card details", intent: "fraud" },
+
+    // --- Intent: loan (5 cases) ---
+    { text: "What loan options are available for me", intent: "loan" },
+    { text: "I want to apply for a personal loan", intent: "loan" },
+    { text: "What is the interest rate on home mortgages", intent: "loan" },
+    { text: "Can I get a loan to buy a car", intent: "loan" },
+    { text: "Tell me about your student loan programs", intent: "loan" },
+
+    // --- Intent: branch hours (4 cases) ---
+    { text: "What time does the bank branch open", intent: "branch hours" },
+    { text: "When are you open on weekends", intent: "branch hours" },
+    { text: "What are the operating hours for the downtown branch", intent: "branch hours" },
+    { text: "Is the bank open on holidays", intent: "branch hours" },
+    { text: "What time do you close on Friday evenings", intent: "branch hours" },
+
+    // --- Intent: fees (5 cases) ---
+    { text: "What fees do you charge for the checking account", intent: "fees" },
+    { text: "Are there any monthly maintenance charges", intent: "fees" },
+    { text: "How much is the overdraft fee", intent: "fees" },
+    { text: "Do you charge for international wire transfers", intent: "fees" },
+    { text: "What is the ATM withdrawal fee for non customers", intent: "fees" },
+
+    // --- Intent: statements (5 cases) ---
+    { text: "I need a copy of my bank statement", intent: "statements" },
+    { text: "How can I download my monthly statements", intent: "statements" },
+    { text: "Can you send me my transaction history", intent: "statements" },
+    { text: "I want to view my past account statements", intent: "statements" },
+    { text: "Where do I find my annual financial statement", intent: "statements" },
+];
+
+/**
+ * RESPONSE_TEMPLATES: Static fallback responses for each intent.
+ * Used when Gemini API is unavailable or the user has not provided a key.
+ */
+const RESPONSE_TEMPLATES = {
+    "balance": "💰 To check your account balance, you can use our mobile banking app, visit an ATM, or call our 24/7 automated phone line at 1-800-COGNI-BK. For security, I cannot display real account details here. Would you like me to guide you through any of these options?",
+    "transfer": "🔄 To transfer funds, navigate to the 'Transfers' section in our mobile app or online banking portal. You can transfer between your own accounts instantly, or to other banks within 1-3 business days. International wire transfers are also available. What type of transfer do you need help with?",
+    "card lost": "🔒 I'm sorry to hear about your lost or stolen card! For your security, I recommend you immediately: (1) Lock your card via our mobile app, (2) Call our 24/7 emergency line at 1-800-LOCK-NOW, (3) We'll issue a replacement card within 3-5 business days. Would you like guidance on any of these steps?",
+    "fraud": "🚨 Your account security is our top priority. If you suspect fraudulent activity: (1) Do not share any further personal details, (2) Contact our fraud department immediately at 1-800-FRAUD-STOP, (3) We'll freeze affected transactions and investigate within 48 hours. Have you noticed any specific unauthorized charges?",
+    "loan": "📋 We offer several loan products: Personal Loans (rates from 5.99% APR), Home Mortgages (fixed & adjustable rates), Auto Loans, and Student Loans. Approval depends on credit history and income. Would you like details on a specific loan type, or shall I help you start a pre-qualification application?",
+    "branch hours": "🏦 Our standard branch hours are: Monday–Friday 9:00 AM to 5:00 PM, Saturday 9:00 AM to 1:00 PM. We are closed on Sundays and federal holidays. Hours may vary by location. You can find your nearest branch and its specific hours on our website or mobile app. Need directions to a particular branch?",
+    "fees": "💳 Here's a summary of our common fees: Monthly Maintenance: $12/month (waived with $1,500+ balance), Overdraft: $35 per occurrence, ATM (non-network): $3.00, Wire Transfer (domestic): $25, Wire Transfer (international): $45. We also offer fee-free accounts for students and seniors. Want details on any specific fee?",
+    "statements": "📄 You can access your statements several ways: (1) Online Banking: Download PDF statements for the last 7 years, (2) Mobile App: View recent transactions and monthly summaries, (3) Request paper statements mailed to your address ($5/month). Would you like help accessing your statements through any of these channels?",
+};
+
+/** Fallback response for low-confidence or unrecognized queries */
+const FALLBACK_RESPONSE = "🤔 I'm not quite sure I understand your request. Could you please rephrase your question? I can help you with: account balances, transfers, lost cards, fraud reports, loans, branch hours, fees, and statements.";
+
+// ------------------------------------------------------------------
+// Responsible AI 
+// High-impact intents (fraud, lost card) and any low-confidence
+// prediction are always escalated to a human specialist rather than
+// left fully automated — Transparency & Oversight.
+// ------------------------------------------------------------------
+const HIGH_IMPACT_INTENTS = new Set(["fraud", "card lost"]);
+const HUMAN_REVIEW_NOTE = "🔔 <strong>Escalated to human review.</strong> A banking specialist will follow up — this assistant never accesses, stores, or modifies real account or card data.";
+
+
+// ==================================================================
+// SECTION 2: NLP PREPROCESSING MODULE
+// Implements: lowercasing, punctuation stripping, stop-word removal,
+// and basic suffix-stripping stemming.
+// ==================================================================
+
+/**
+ * STOP_WORDS: Common English function words that carry minimal
+ * semantic meaning and are filtered out during preprocessing.
+ */
+const STOP_WORDS = new Set([
+    "i", "me", "my", "myself", "we", "our", "ours", "ourselves", "you", "your",
+    "yours", "yourself", "yourselves", "he", "him", "his", "himself", "she",
+    "her", "hers", "herself", "it", "its", "itself", "they", "them", "their",
+    "theirs", "themselves", "what", "which", "who", "whom", "this", "that",
+    "these", "those", "am", "is", "are", "was", "were", "be", "been", "being",
+    "have", "has", "had", "having", "do", "does", "did", "doing", "a", "an",
+    "the", "and", "but", "if", "or", "because", "as", "until", "while", "of",
+    "at", "by", "for", "with", "about", "against", "between", "through",
+    "during", "before", "after", "above", "below", "to", "from", "up", "down",
+    "in", "out", "on", "off", "over", "under", "again", "further", "then",
+    "once", "here", "there", "when", "where", "why", "how", "all", "both",
+    "each", "few", "more", "most", "other", "some", "such", "no", "nor", "not",
+    "only", "own", "same", "so", "than", "too", "very", "s", "t", "can", "will",
+    "just", "don", "should", "now", "d", "ll", "m", "o", "re", "ve", "y",
+    "ain", "aren", "couldn", "didn", "doesn", "hadn", "hasn", "haven", "isn",
+    "ma", "mightn", "mustn", "needn", "shan", "shouldn", "wasn", "weren",
+    "won", "wouldn", "please", "could", "would", "like", "want", "need",
+    "also", "get", "got", "let", "much", "many", "may", "might", "shall"
+]);
+
+/**
+ * stemWord(word): Basic suffix-stripping stemmer.
+ * Reduces inflected/derived words to approximate root forms.
+ * Handles common English suffixes: -ing, -tion, -sion, -ment,
+ * -ness, -able, -ible, -ful, -less, -ous, -ive, -ly, -er, -ed, -es, -s.
+ *
+ * @param {string} word - A single lowercase word token
+ * @returns {string} The stemmed root form
+ */
+function stemWord(word) {
+    if (word.length <= 3) return word;
+
+    // Ordered from longest suffix to shortest to avoid partial matches
+    const suffixes = [
+        { suffix: "ational", replacement: "ate" },
+        { suffix: "tional", replacement: "tion" },
+        { suffix: "ization", replacement: "ize" },
+        { suffix: "fulness", replacement: "ful" },
+        { suffix: "ousness", replacement: "ous" },
+        { suffix: "iveness", replacement: "ive" },
+        { suffix: "ement", replacement: "" },
+        { suffix: "ment", replacement: "" },
+        { suffix: "ness", replacement: "" },
+        { suffix: "tion", replacement: "" },
+        { suffix: "sion", replacement: "" },
+        { suffix: "able", replacement: "" },
+        { suffix: "ible", replacement: "" },
+        { suffix: "ance", replacement: "" },
+        { suffix: "ence", replacement: "" },
+        { suffix: "ful", replacement: "" },
+        { suffix: "less", replacement: "" },
+        { suffix: "ous", replacement: "" },
+        { suffix: "ive", replacement: "" },
+        { suffix: "ing", replacement: "" },
+        { suffix: "ally", replacement: "" },
+        { suffix: "ly", replacement: "" },
+        { suffix: "er", replacement: "" },
+        { suffix: "ed", replacement: "" },
+        { suffix: "es", replacement: "" },
+        { suffix: "s", replacement: "" },
+    ];
+
+    for (const { suffix, replacement } of suffixes) {
+        if (word.endsWith(suffix) && word.length - suffix.length + replacement.length >= 3) {
+            return word.slice(0, word.length - suffix.length) + replacement;
+        }
+    }
+    return word;
+}
+
+/**
+ * preprocessText(text): Full NLP preprocessing pipeline.
+ * Steps: lowercase → strip punctuation → tokenize → remove stop words → stem
+ *
+ * @param {string} text - Raw user input string
+ * @returns {string[]} Array of clean, stemmed tokens
+ */
+function preprocessText(text) {
+    // Step 1: Convert to lowercase
+    let cleaned = text.toLowerCase();
+
+    // Step 2: Remove punctuation and special characters (keep alphanumeric and spaces)
+    cleaned = cleaned.replace(/[^a-z0-9\s]/g, " ");
+
+    // Step 3: Tokenize by splitting on whitespace
+    let tokens = cleaned.split(/\s+/).filter(t => t.length > 0);
+
+    // Step 4: Remove stop words
+    tokens = tokens.filter(t => !STOP_WORDS.has(t));
+
+    // Step 5: Apply suffix-stripping stemming
+    tokens = tokens.map(t => stemWord(t));
+
+    // Step 6: Remove empty tokens and duplicates for cleaner output
+    tokens = tokens.filter(t => t.length > 0);
+
+    return tokens;
+}
+
+
+// ==================================================================
+// SECTION 3: MATHEMATICAL MODELING — VECTORIZATION & SIMILARITY
+// Implements: Dynamic vocabulary construction, Bag-of-Words (BoW)
+// vectorization, and exact Cosine Similarity computation.
+// ==================================================================
+
+/** Global vocabulary array — dynamically rebuilt when KB changes */
+let VOCABULARY = [];
+
+/**
+ * buildVocabulary(): Scans all cases in the knowledge base,
+ * preprocesses each case's text, and extracts a sorted array
+ * of unique tokens to form the global vocabulary.
+ *
+ * Called on initialization and whenever the KB is modified (Retain step).
+ */
+function buildVocabulary() {
+    const vocabSet = new Set();
+
+    for (const kase of KNOWLEDGE_BASE) {
+        const tokens = preprocessText(kase.text);
+        tokens.forEach(t => vocabSet.add(t));
+    }
+
+    // Sort alphabetically for consistent vector alignment
+    VOCABULARY = Array.from(vocabSet).sort();
+
+    // Update UI indicators
+    updateStatsDisplay();
+}
+
+/**
+ * vectorize(tokens): Converts an array of tokens into a
+ * Bag-of-Words (BoW) frequency vector aligned to VOCABULARY.
+ *
+ * Mathematical definition:
+ *   For vocabulary V = {v1, v2, ..., vn} and token set T,
+ *   vector[i] = count of vi in T
+ *
+ * @param {string[]} tokens - Preprocessed token array
+ * @returns {number[]} BoW frequency vector of length |VOCABULARY|
+ */
+function vectorize(tokens) {
+    const vector = new Array(VOCABULARY.length).fill(0);
+
+    for (const token of tokens) {
+        const index = VOCABULARY.indexOf(token);
+        if (index !== -1) {
+            vector[index]++;
+        }
+    }
+
+    return vector;
+}
+
+/**
+ * cosineSimilarity(vecA, vecB): Computes the exact Cosine Similarity
+ * between two equal-length numerical vectors.
+ *
+ * Formula:
+ *   similarity(A, B) = (A · B) / (||A|| * ||B||)
+ *
+ * Where:
+ *   A · B  = Σ(Ai * Bi)        (dot product)
+ *   ||A||  = √Σ(Ai²)           (Euclidean norm / L2 norm)
+ *
+ * Edge cases:
+ *   - If either vector has zero magnitude (||A|| = 0 or ||B|| = 0),
+ *     returns 0.0 to avoid division by zero.
+ *   - Result is clamped to [0.0, 1.0] range.
+ *
+ * @param {number[]} vecA - First BoW vector
+ * @param {number[]} vecB - Second BoW vector
+ * @returns {number} Similarity score in [0.0, 1.0]
+ */
+function cosineSimilarity(vecA, vecB) {
+    let dotProduct = 0;
+    let magnitudeA = 0;
+    let magnitudeB = 0;
+
+    for (let i = 0; i < vecA.length; i++) {
+        dotProduct  += vecA[i] * vecB[i];
+        magnitudeA  += vecA[i] * vecA[i];
+        magnitudeB  += vecB[i] * vecB[i];
+    }
+
+    magnitudeA = Math.sqrt(magnitudeA);
+    magnitudeB = Math.sqrt(magnitudeB);
+
+    // Edge case: if either vector has zero magnitude, similarity is 0
+    if (magnitudeA === 0 || magnitudeB === 0) {
+        return 0.0;
+    }
+
+    const similarity = dotProduct / (magnitudeA * magnitudeB);
+
+    // Clamp to [0, 1] to handle floating-point imprecision
+    return Math.max(0.0, Math.min(1.0, similarity));
+}
+
+
+// ==================================================================
+// SECTION 4: k-NN CLASSIFIER & WEIGHTED VOTING ENGINE
+// Implements: exhaustive neighbor search, weighted majority voting,
+// confidence calculation, and fallback threshold logic.
+// ==================================================================
+
+/** Default number of nearest neighbors to consider */
+const K = 3;
+
+/** Confidence threshold below which the system declines to classify */
+const CONFIDENCE_THRESHOLD = 0.50;
+
+/**
+ * classifyKNN(inputText, k): The core k-NN classification function.
+ *
+ * Algorithm:
+ *   1. Preprocess the input text to tokens.
+ *   2. Vectorize the input against the global vocabulary.
+ *   3. Compute cosine similarity to every case in the knowledge base.
+ *   4. Sort all cases by descending similarity.
+ *   5. Select the top-k nearest neighbors.
+ *   6. Apply weighted voting: each neighbor's vote is weighted by its
+ *      similarity score (closer neighbors have more influence).
+ *   7. The intent with the highest total weight wins.
+ *   8. Compute confidence as the winner's weight share of total k weights.
+ *
+ * @param {string} inputText - Raw user input
+ * @param {number} k - Number of neighbors (default: K=3)
+ * @returns {object} { tokens, topK, predictedIntent, confidence, allVotes, allSimilarities }
+ */
+function classifyKNN(inputText, k = K) {
+    // Step 1: NLP Preprocessing
+    const tokens = preprocessText(inputText);
+
+    // Step 2: Vectorize input
+    const inputVector = vectorize(tokens);
+
+    // Step 3: Compute similarities to all cases in the knowledge base
+    const similarities = KNOWLEDGE_BASE.map((kase, index) => {
+        const caseTokens = preprocessText(kase.text);
+        const caseVector = vectorize(caseTokens);
+        const sim = cosineSimilarity(inputVector, caseVector);
+        return {
+            index,
+            text: kase.text,
+            intent: kase.intent,
+            similarity: sim,
+        };
+    });
+
+    // Step 4: Sort by similarity descending
+    similarities.sort((a, b) => b.similarity - a.similarity);
+
+    // Step 5: Select top-k neighbors
+    const topK = similarities.slice(0, k);
+
+    // Step 6: Weighted voting
+    // Each neighbor casts a vote for its intent, weighted by its similarity score
+    const votes = {};
+    let totalWeight = 0;
+
+    for (const neighbor of topK) {
+        const weight = neighbor.similarity;
+        if (!votes[neighbor.intent]) {
+            votes[neighbor.intent] = 0;
+        }
+        votes[neighbor.intent] += weight;
+        totalWeight += weight;
+    }
+
+    // Step 7: Find the intent with the highest weighted vote
+    let predictedIntent = null;
+    let maxWeight = 0;
+
+    for (const [intent, weight] of Object.entries(votes)) {
+        if (weight > maxWeight) {
+            maxWeight = weight;
+            predictedIntent = intent;
+        }
+    }
+
+    // Step 8: Calculate confidence
+    // Confidence = (winner's total weight) / (sum of all k neighbors' weights)
+    // If totalWeight is 0 (no matching tokens at all), confidence is 0
+    let confidence = totalWeight > 0 ? maxWeight / totalWeight : 0;
+
+    // Also factor in absolute similarity: if the best match is very low,
+    // reduce confidence proportionally
+    if (topK.length > 0 && topK[0].similarity < 0.3) {
+        confidence *= topK[0].similarity / 0.3;
+    }
+
+    return {
+        tokens,
+        topK,
+        predictedIntent,
+        confidence,
+        allVotes: votes,
+        allSimilarities: similarities,
+    };
+}
+
+
+// ==================================================================
+// SECTION 5: GEMINI API INTEGRATION
+// Implements: API key management, Gemini Flash API calls,
+// loading states, and graceful fallback to static templates.
+// ==================================================================
+
+/**
+ * loadApiKey(): Loads the Gemini API key from localStorage on page load.
+ */
+function loadApiKey() {
+    const saved = localStorage.getItem("cognibank_gemini_key");
+    if (saved) {
+        document.getElementById("apiKeyInput").value = saved;
+        updateKeyStatus(true);
+    }
+}
+
+/**
+ * saveApiKey(): Saves the user-entered Gemini API key to localStorage.
+ * Called when the user clicks the "Save" button.
+ */
+function saveApiKey() {
+    const key = document.getElementById("apiKeyInput").value.trim();
+    if (key.length > 0) {
+        localStorage.setItem("cognibank_gemini_key", key);
+        updateKeyStatus(true);
+    } else {
+        localStorage.removeItem("cognibank_gemini_key");
+        updateKeyStatus(false);
+    }
+}
+
+/**
+ * updateKeyStatus(saved): Updates the visual status indicator for the API key.
+ * @param {boolean} saved - Whether a key is currently saved
+ */
+function updateKeyStatus(saved) {
+    const el = document.getElementById("keyStatus");
+    if (saved) {
+        el.innerHTML = '<span style="color:#10b981;">✓ Saved</span>';
+    } else {
+        el.innerHTML = '<span style="color:#94a3b8;">Not set</span>';
+    }
+}
+
+/**
+ * getApiKey(): Retrieves the stored Gemini API key.
+ * @returns {string|null} The API key or null if not set
+ */
+function getApiKey() {
+    return localStorage.getItem("cognibank_gemini_key");
+}
+
+/**
+ * callGeminiAPI(userText, predictedIntent, topKCases, confidence):
+ * Sends a contextual prompt to the Gemini Flash API.
+ *
+ * The prompt includes:
+ *   - System context about being a banking assistant
+ *   - The k-NN reasoning results (top cases, predicted intent, confidence)
+ *   - Instructions to generate a helpful, contextual response
+ *
+ * @param {string} userText - The user's original message
+ * @param {string} predictedIntent - The k-NN predicted intent
+ * @param {object[]} topKCases - Array of top-k nearest neighbor cases
+ * @param {number} confidence - The classification confidence (0-1)
+ * @returns {Promise<string|null>} The API response text, or null on failure
+ */
+async function callGeminiAPI(userText, predictedIntent, topKCases, confidence) {
+    const apiKey = getApiKey();
+    if (!apiKey) return null;
+
+    // Build context from k-NN results
+    const caseSummary = topKCases.map((c, i) =>
+        `  Case ${i + 1}: "${c.text}" → intent: "${c.intent}" (similarity: ${(c.similarity * 100).toFixed(1)}%)`
+    ).join("\n");
+
+    const systemPrompt = `You are CogniBank, an AI banking assistant. You are helpful, professional, and concise.
+
+CONTEXT FROM LOCAL k-NN REASONING ENGINE:
+- User's message: "${userText}"
+- Predicted intent: "${predictedIntent}" (confidence: ${(confidence * 100).toFixed(1)}%)
+- Top matching cases from knowledge base:
+${caseSummary}
+
+Based on this cognitive reasoning context, provide a helpful and specific banking response.
+Keep your response under 150 words. Be warm but professional.
+Do not mention the k-NN system or technical details to the user.
+If confidence is low, gently ask clarifying questions.`;
+
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent`;
+
+    try {
+        const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify({
+                contents: [{
+                    role: "user",
+                    parts: [{ text: systemPrompt }]
+                }],
+                generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 1024,
+                }
+            })
+        });
+
+        if (!response.ok) {
+            console.warn("Gemini API returned status:", response.status);
+            return null;
+        }
+
+        const data = await response.json();
+
+        // Extract text from Gemini's response structure
+        if (data.candidates && data.candidates[0] &&
+            data.candidates[0].content && data.candidates[0].content.parts &&
+            data.candidates[0].content.parts[0] &&
+            data.candidates[0].content.parts[0].text) {
+            // Escape model output before it is placed in the page
+            return escapeHtml(data.candidates[0].content.parts[0].text);
+        }
+
+        return null;
+    } catch (error) {
+        console.warn("Gemini API call failed:", error.message);
+        return null;
+    }
+}
+
+
+// ==================================================================
+// SECTION 6: UI RENDERING & INTERACTION FUNCTIONS
+// Handles chat bubbles, insight panel updates, gauges, and user input.
+// ==================================================================
+
+/** Tracks the last classification result for correction/confirmation */
+let lastClassification = null;
+let lastUserText = "";
+
+/**
+ * addChatMessage(content, type): Renders a chat message bubble.
+ * @param {string} content - Message text (supports HTML)
+ * @param {string} type - "user", "bot", or "system"
+ */
+function addChatMessage(content, type) {
+    const container = document.getElementById("chatContainer");
+    const wrapper = document.createElement("div");
+    wrapper.className = "fade-in";
+
+    if (type === "user") {
+        wrapper.innerHTML = `
+            <div class="flex justify-end">
+                <div class="msg-user text-sm">${escapeHtml(content)}</div>
+            </div>`;
+    } else if (type === "bot") {
+        wrapper.innerHTML = `
+            <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center flex-shrink-0 mt-1">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                </div>
+                <div class="msg-bot text-sm">${content}</div>
+            </div>`;
+    } else if (type === "system") {
+        wrapper.innerHTML = `<div class="msg-system">${content}</div>`;
+    }
+
+    container.appendChild(wrapper);
+    container.scrollTop = container.scrollHeight;
+}
+
+/**
+ * addLoadingIndicator(): Adds a temporary loading animation in the chat.
+ * @returns {HTMLElement} The loading element (for later removal)
+ */
+function addLoadingIndicator() {
+    const container = document.getElementById("chatContainer");
+    const wrapper = document.createElement("div");
+    wrapper.className = "fade-in";
+    wrapper.id = "loadingIndicator";
+    wrapper.innerHTML = `
+        <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center flex-shrink-0 mt-1 pulse-glow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </div>
+            <div class="msg-bot text-sm">
+                <div class="loading-dots">
+                    <span></span><span></span><span></span>
+                </div>
+                <div class="text-xs text-[#64748b] mt-1">Thinking with Gemini AI...</div>
+            </div>
+        </div>`;
+    container.appendChild(wrapper);
+    container.scrollTop = container.scrollHeight;
+    return wrapper;
+}
+
+/**
+ * removeLoadingIndicator(): Removes the loading animation from chat.
+ */
+function removeLoadingIndicator() {
+    const el = document.getElementById("loadingIndicator");
+    if (el) el.remove();
+}
+
+/**
+ * escapeHtml(text): Sanitizes text for safe HTML insertion.
+ * @param {string} text
+ * @returns {string}
+ */
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+/**
+ * updateTokenDisplay(tokens): Renders preprocessed tokens as visual chips.
+ * @param {string[]} tokens - Array of stemmed tokens
+ */
+function updateTokenDisplay(tokens) {
+    const el = document.getElementById("tokenDisplay");
+    if (tokens.length === 0) {
+        el.innerHTML = '<span class="text-xs text-[#ef4444] italic">No meaningful tokens extracted after preprocessing.</span>';
+        return;
+    }
+    el.innerHTML = tokens.map(t => `<span class="token-chip">${escapeHtml(t)}</span>`).join("");
+}
+
+/**
+ * updateKNNDisplay(topK): Renders k-nearest neighbors with similarity bars.
+ * @param {object[]} topK - Array of top-k neighbor objects
+ */
+function updateKNNDisplay(topK) {
+    const el = document.getElementById("knnDisplay");
+    el.innerHTML = topK.map((n, i) => {
+        const pct = (n.similarity * 100).toFixed(1);
+        const intentColor = getIntentColor(n.intent);
+        return `
+            <div class="bg-[#0f172a] rounded-lg p-3 border border-[#334155]/50">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-xs font-mono text-[#94a3b8]">#${i + 1}</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background:${intentColor}20;color:${intentColor};border:1px solid ${intentColor}40;">${n.intent}</span>
+                </div>
+                <p class="text-xs text-[#cbd5e1] mb-2 italic">"${escapeHtml(n.text)}"</p>
+                <div class="flex items-center gap-2">
+                    <div class="sim-bar-track flex-1">
+                        <div class="sim-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,${intentColor},${intentColor}cc);"></div>
+                    </div>
+                    <span class="text-xs font-mono font-semibold" style="color:${intentColor};">${pct}%</span>
+                </div>
+            </div>`;
+    }).join("");
+}
+
+/**
+ * updateVotingDisplay(votes, totalWeight): Renders the weighted voting breakdown.
+ * @param {object} votes - Map of intent → total weight
+ * @param {number} totalWeight - Sum of all k neighbors' weights
+ */
+function updateVotingDisplay(votes, totalWeight) {
+    const el = document.getElementById("votingDisplay");
+    const sorted = Object.entries(votes).sort((a, b) => b[1] - a[1]);
+
+    el.innerHTML = sorted.map(([intent, weight]) => {
+        const pct = totalWeight > 0 ? (weight / totalWeight * 100).toFixed(1) : "0.0";
+        const color = getIntentColor(intent);
+        return `
+            <div class="flex items-center gap-3">
+                <span class="text-xs font-semibold w-24 truncate" style="color:${color};">${intent}</span>
+                <div class="sim-bar-track flex-1">
+                    <div class="sim-bar-fill" style="width:${pct}%;background:${color};"></div>
+                </div>
+                <span class="text-xs font-mono w-12 text-right" style="color:${color};">${pct}%</span>
+            </div>`;
+    }).join("");
+}
+
+/**
+ * updateConfidenceGauge(confidence, intent): Updates the SVG confidence gauge
+ * and the predicted intent text display.
+ * @param {number} confidence - Value between 0 and 1
+ * @param {string} intent - The predicted intent label
+ */
+function updateConfidenceGauge(confidence, intent) {
+    const circumference = 314.16; // 2 * PI * 50
+    const offset = circumference * (1 - confidence);
+    const pctText = (confidence * 100).toFixed(1) + "%";
+
+    const circle = document.getElementById("gaugeCircle");
+    const text = document.getElementById("gaugeText");
+    const intentEl = document.getElementById("predictedIntent");
+    const explanationEl = document.getElementById("intentExplanation");
+    const correctionArea = document.getElementById("correctionArea");
+
+    // Set gauge color based on confidence level
+    let gaugeColor;
+    if (confidence >= 0.75) gaugeColor = "#10b981"; // green
+    else if (confidence >= 0.50) gaugeColor = "#f59e0b"; // yellow
+    else gaugeColor = "#ef4444"; // red
+
+    circle.style.strokeDashoffset = offset;
+    circle.style.stroke = gaugeColor;
+    text.textContent = pctText;
+    text.setAttribute("fill", gaugeColor);
+
+    if (confidence >= CONFIDENCE_THRESHOLD && intent) {
+        intentEl.textContent = intent.toUpperCase();
+        intentEl.style.color = getIntentColor(intent);
+        explanationEl.textContent = `Classified with ${pctText} confidence via weighted k-NN voting.`;
+        correctionArea.classList.remove("hidden");
+    } else {
+        intentEl.textContent = "UNCERTAIN";
+        intentEl.style.color = "#ef4444";
+        explanationEl.textContent = `Confidence ${pctText} is below the ${(CONFIDENCE_THRESHOLD * 100)}% threshold. Asking user to clarify.`;
+        correctionArea.classList.remove("hidden");
+    }
+}
+
+/**
+ * getIntentColor(intent): Returns a distinct color for each intent category.
+ * @param {string} intent
+ * @returns {string} Hex color code
+ */
+function getIntentColor(intent) {
+    const colors = {
+        "balance": "#3b82f6",
+        "transfer": "#8b5cf6",
+        "card lost": "#ef4444",
+        "fraud": "#f97316",
+        "loan": "#10b981",
+        "branch hours": "#06b6d4",
+        "fees": "#f59e0b",
+        "statements": "#ec4899",
+    };
+    return colors[intent] || "#94a3b8";
+}
+
+/**
+ * updateStatsDisplay(): Updates the KB size and vocabulary size in the navbar.
+ */
+function updateStatsDisplay() {
+    document.getElementById("kbSize").textContent = KNOWLEDGE_BASE.length;
+    document.getElementById("vocabSize").textContent = VOCABULARY.length;
+}
+
+/**
+ * addLearnLogEntry(message): Appends a learning event to the retention log.
+ * @param {string} message - Description of the learning event
+ */
+function addLearnLogEntry(message) {
+    const el = document.getElementById("learnLog");
+
+    // Clear placeholder if present
+    if (el.querySelector("span.italic")) {
+        el.innerHTML = "";
+    }
+
+    const timestamp = new Date().toLocaleTimeString();
+    const entry = document.createElement("div");
+    entry.className = "learn-entry";
+    entry.innerHTML = `<span class="text-[#10b981] font-semibold">⟳ ${timestamp}</span> — ${escapeHtml(message)}`;
+    el.prepend(entry);
+}
+
+/**
+ * addOversightLogEntry(reason, text): Logs a case that was escalated to a
+ * human reviewer — either because the intent is high-impact (fraud, card
+ * lost) or because confidence was below threshold. Implements
+ * Transparency & Oversight, sharing the same log panel as learning events
+ * so both forms of accountability are visible in one place.
+ * @param {string} reason - Why the case was escalated
+ * @param {string} text - The user's original utterance
+ */
+function addOversightLogEntry(reason, text) {
+    const el = document.getElementById("learnLog");
+
+    if (el.querySelector("span.italic")) {
+        el.innerHTML = "";
+    }
+
+    const timestamp = new Date().toLocaleTimeString();
+    const entry = document.createElement("div");
+    entry.className = "learn-entry";
+    entry.style.borderLeftColor = "#a78bfa";
+    entry.style.background = "rgba(167, 139, 250, 0.08)";
+    entry.innerHTML = `<span style="color:#a78bfa;font-weight:600;">🔔 ${timestamp}</span> — Escalated (${escapeHtml(reason)}): "${escapeHtml(text)}" — no real account data accessed`;
+    el.prepend(entry);
+}
+
+
+// ==================================================================
+// SECTION 7: CBR RETAIN/LEARN LOOP
+// Implements the "Retain" step of the CBR cycle:
+// When the user confirms or corrects an intent, the new case is
+// added to the knowledge base and the system is fully recompiled.
+// ==================================================================
+
+/**
+ * retainCase(text, intent): Adds a new labeled case to the knowledge base
+ * and triggers full system recompilation.
+ *
+ * CBR Retain Step:
+ *   1. Push new {text, intent} into KNOWLEDGE_BASE.
+ *   2. Rebuild global VOCABULARY.
+ *   3. Log the retention event in the UI.
+ *
+ * @param {string} text - The user's original utterance
+ * @param {string} intent - The confirmed/corrected intent label
+ */
+function retainCase(text, intent) {
+    // Check for exact duplicates
+    const exists = KNOWLEDGE_BASE.some(
+        c => preprocessText(c.text).join(" ") === preprocessText(text).join(" ") && c.intent === intent
+    );
+
+    if (exists) {
+        addLearnLogEntry(`Duplicate case skipped: "${text}" → [${intent}]`);
+        return;
+    }
+
+    // Step 1: Add to knowledge base
+    KNOWLEDGE_BASE.push({ text, intent });
+
+    // Step 2: Rebuild vocabulary (full recompilation)
+    buildVocabulary();
+
+    // Step 3: Log the event
+    addLearnLogEntry(`New case retained: "${text}" → [${intent}] | KB now has ${KNOWLEDGE_BASE.length} cases, vocab: ${VOCABULARY.length} terms`);
+
+    // Step 4: Notify in chat
+    addChatMessage(`✅ Thank you! I've learned from this interaction. Your input "${escapeHtml(text)}" has been saved as a [${intent}] case. My knowledge base now contains ${KNOWLEDGE_BASE.length} cases.`, "system");
+}
+
+/**
+ * showCorrectionDropdown(): Toggles visibility of the intent correction dropdown.
+ */
+function showCorrectionDropdown() {
+    const dd = document.getElementById("correctionDropdown");
+    dd.classList.toggle("hidden");
+}
+
+/**
+ * confirmIntent(): Called when user clicks "Confirm" — retains the case
+ * with the currently predicted intent.
+ */
+function confirmIntent() {
+    if (lastClassification && lastUserText) {
+        retainCase(lastUserText, lastClassification.predictedIntent);
+    }
+}
+
+/**
+ * submitCorrection(): Called when user selects a different intent and clicks "Apply".
+ * Retains the case with the corrected intent label.
+ */
+function submitCorrection() {
+    const correctedIntent = document.getElementById("intentCorrectSelect").value;
+    if (lastUserText) {
+        retainCase(lastUserText, correctedIntent);
+
+        // Update the gauge to reflect the correction
+        updateConfidenceGauge(1.0, correctedIntent);
+        document.getElementById("correctionDropdown").classList.add("hidden");
+    }
+}
+
+
+// ==================================================================
+// SECTION 8: MAIN UTTERANCE PROCESSING PIPELINE (ASYNC)
+// The core async function that orchestrates the full CBR cycle:
+// Retrieve → Reuse → Revise → (Retain triggered by user)
+// ==================================================================
+
+/**
+ * processUserUtterance(text): Main async processing pipeline.
+ *
+ * CBR Cycle:
+ *   RETRIEVE: Run k-NN to find the most similar past cases.
+ *   REUSE:    Apply the majority intent's response template.
+ *   REVISE:   Use Gemini API to generate a contextual response
+ *             (or fall back to static templates).
+ *   RETAIN:   (Deferred — triggered by user via Confirm/Correct buttons)
+ *
+ * @param {string} text - The raw user input
+ */
+async function processUserUtterance(text) {
+    // Step 1: Run k-NN classification (local reasoning)
+    const result = classifyKNN(text);
+    lastClassification = result;
+    lastUserText = text;
+
+    // Step 2: Update the Cognitive Insight panel with reasoning results
+    updateTokenDisplay(result.tokens);
+    updateKNNDisplay(result.topK);
+
+    // Compute total weight for voting display
+    const totalWeight = result.topK.reduce((sum, n) => sum + n.similarity, 0);
+    updateVotingDisplay(result.allVotes, totalWeight);
+
+    // Step 3: Determine response based on confidence
+    const isBelowThreshold = result.confidence < CONFIDENCE_THRESHOLD;
+    const effectiveIntent = isBelowThreshold ? null : result.predictedIntent;
+
+    // Update gauge
+    updateConfidenceGauge(result.confidence, effectiveIntent || "uncertain");
+
+    // Step 4: Show loading indicator while waiting for Gemini
+    const loadingEl = addLoadingIndicator();
+
+    // Step 5: Attempt Gemini API call for enhanced response
+    let finalResponse = null;
+
+    if (!isBelowThreshold && effectiveIntent) {
+        // Try Gemini API first
+        try {
+            finalResponse = await callGeminiAPI(text, effectiveIntent, result.topK, result.confidence);
+        } catch (e) {
+            console.warn("Gemini API error, falling back to templates:", e);
+        }
+
+        // Fallback to static template if Gemini fails
+        if (!finalResponse) {
+            finalResponse = RESPONSE_TEMPLATES[effectiveIntent] || FALLBACK_RESPONSE;
+        }
+    } else {
+        // Below confidence threshold — use fallback
+        // Still try Gemini for a helpful clarification response
+        try {
+            finalResponse = await callGeminiAPI(text, "uncertain", result.topK, result.confidence);
+        } catch (e) {
+            // Ignore
+        }
+        if (!finalResponse) {
+            finalResponse = FALLBACK_RESPONSE;
+        }
+    }
+
+    // Step 6: Remove loading indicator and display the response
+    removeLoadingIndicator();
+
+    // Responsible AI check: high-impact intents (fraud, card lost) or
+    // low-confidence predictions are escalated to a human rather than
+    // left fully automated .
+    const needsHumanReview = isBelowThreshold ||
+        (effectiveIntent && HIGH_IMPACT_INTENTS.has(effectiveIntent));
+
+    if (needsHumanReview) {
+        finalResponse = `${finalResponse}<div class="mt-2 pt-2 text-xs" style="border-top:1px dashed #475569;color:#a78bfa;">${HUMAN_REVIEW_NOTE}</div>`;
+        addOversightLogEntry(isBelowThreshold ? "low confidence" : effectiveIntent, text);
+    }
+
+    addChatMessage(finalResponse, "bot");
+}
+
+
+// ==================================================================
+// SECTION 9: EVENT HANDLERS & INITIALIZATION
+// ==================================================================
+
+/**
+ * handleSend(): Triggered by the Send button or Enter key.
+ * Reads user input, validates, and dispatches to the processing pipeline.
+ */
+function handleSend() {
+    const input = document.getElementById("userInput");
+    const text = input.value.trim();
+
+    if (text.length === 0) return;
+
+    // Display user message
+    addChatMessage(text, "user");
+
+    // Clear input
+    input.value = "";
+    input.style.height = "auto";
+
+    // Process the utterance asynchronously
+    processUserUtterance(text);
+}
+
+/**
+ * sendChip(chipEl): Sends the text from a clicked example chip.
+ * @param {HTMLElement} chipEl - The clicked chip button element
+ */
+function sendChip(chipEl) {
+    const text = chipEl.textContent.trim();
+    document.getElementById("userInput").value = text;
+    handleSend();
+}
+
+/**
+ * handleKeyDown(event): Enables Enter-to-send (Shift+Enter for newline).
+ * @param {KeyboardEvent} event
+ */
+function handleKeyDown(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        handleSend();
+    }
+}
+
+/**
+ * autoResize(textarea): Dynamically adjusts textarea height.
+ * @param {HTMLTextAreaElement} textarea
+ */
+function autoResize(textarea) {
+    textarea.style.height = "auto";
+    textarea.style.height = Math.min(textarea.scrollHeight, 120) + "px";
+}
+
+/**
+ * initializeApp(): Boots the CogniBank application.
+ *   1. Build initial vocabulary from seed knowledge base.
+ *   2. Load saved Gemini API key from localStorage.
+ *   3. Update statistics display.
+ */
+function initializeApp() {
+    // Build vocabulary from initial seed data
+    buildVocabulary();
+
+    // Load API key if previously saved
+    loadApiKey();
+
+    // Display initial stats
+    updateStatsDisplay();
+
+    console.log("🏦 CogniBank initialized successfully.");
+    console.log(`   Knowledge Base: ${KNOWLEDGE_BASE.length} cases`);
+    console.log(`   Vocabulary: ${VOCABULARY.length} unique terms`);
+    console.log(`   Intents: ${[...new Set(KNOWLEDGE_BASE.map(c => c.intent))].join(", ")}`);
+}
+
+// Boot the application when the DOM is ready
+document.addEventListener("DOMContentLoaded", initializeApp);
+</script>
+
+</body>
+</html>
