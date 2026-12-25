@@ -28,6 +28,6 @@ For AI-written replies, paste your own Google Gemini API key at the top of the p
 
 HTML, JavaScript, Tailwind CSS, Google Gemini API (optional)
 
-## Team
+## About this project
 
-University group project for a Cognitive Computing module.
+Individual university project for a Cognitive Computing module.
